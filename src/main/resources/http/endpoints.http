@@ -1,7 +1,9 @@
 @baseUrl = {{baseUrl}}
 @authToken = {{authToken}}
 
-### Login (admin/test123 from your SecuritySeeder)
+
+### Login (admin/test123 from SecuritySeeder)
+# @name login_admin
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -10,20 +12,49 @@ Content-Type: application/json
   "password": "test123"
 }
 
-### Create trip (ADMIN)
-POST {{baseUrl}}/trips
+### Get all candidates
+GET {{baseUrl}}/candidates
+
+### Get candidate by id (includes skills; US-5 enrichment applied in controller)
+GET {{baseUrl}}/candidates/1
+
+### Filter by category (enum: PROG_LANG, DB, DEVOPS, FRONTEND, TESTING, DATA, FRAMEWORK)
+GET {{baseUrl}}/candidates?category=PROG_LANG
+
+### Create candidate
+POST {{baseUrl}}/candidates
 Authorization: Bearer {{authToken}}
 Content-Type: application/json
 
 {
-  "tripName": "Template Skill",
-  "category": "demo",
-  "price": 99.0
+  "name": "Test User",
+  "phone": 99999999,
+  "educationBackground": "TestEdu"
 }
 
-### List trips (open)
-GET {{baseUrl}}/trips
-
-### Link trip & guide (ADMIN)
-PUT {{baseUrl}}/trips/1/guides/1
+### Update candidate
+PUT {{baseUrl}}/candidates/1
 Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Updated Name"
+}
+
+### Delete candidate
+DELETE {{baseUrl}}/candidates/1
+Authorization: Bearer {{authToken}}
+
+### Check if candidate is gone (should give 404)
+GET {{baseUrl}}/candidates/1
+
+### Link existing skill to candidate
+PUT {{baseUrl}}/candidates/1/skills/1
+Authorization: Bearer {{authToken}}
+
+### Top candidate by average popularity (returns candidateId, candidateName, averagePopularity)
+GET {{baseUrl}}/reports/candidates/top-by-popularity
+
+
+### Negative case (invalid category → 400 with valid list)
+GET {{baseUrl}}/candidates?category=Java
