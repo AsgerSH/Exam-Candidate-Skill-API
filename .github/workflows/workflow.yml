@@ -36,4 +36,4 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/phonyfy_api:latest
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/candidate_skill_api:latest
