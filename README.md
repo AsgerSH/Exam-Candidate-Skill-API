@@ -1,24 +1,51 @@
-# API Template (Javalin + Hibernate)
+# Candidate Matcher API
 
-This is a template project for creating REST APIs with **Javalin** and **Hibernate**.
-
-## How to use
-1. Add a new **Entity** in `app.entities`
-2. Add a matching **DTO** in `app.dtos`
-3. Create a **DAO** in `app.daos`
-4. Create a **Controller** in `app.controllers`
-5. Add **Routes** in `app.routes` and register them in `Routes.java`
+Java + Javalin + JPA/Hibernate + JWT.
 
 ## Run
-Server starts on **http://localhost:7070/api/v1**
+- `mvn clean package` (or run `Main`)
+- Server: `http://localhost:7070/api`
+- Seed user: **admin / test123** (demo data included)
 
-Example:  
-`GET http://localhost:7070/api/v1/sample1` → returns all samples
+## Login (JWT)
+**POST** `/api/auth/login`
+```json
+{ "username": "admin", "password": "test123" }
+```
+Use header: `Authorization: Bearer <token>`
 
-## Notes
-- `hibernate.hbm2ddl.auto` is set to `create` by default → change to `update` when keeping data.
-- Tests run with Testcontainers (Postgres).
+## Endpoints
+**Public**
+- `GET /api/candidates`
+  - Filter: `?category=PROG_LANG|DB|DEVOPS|FRONTEND|TESTING|DATA|FRAMEWORK` (US-4)
+- `GET /api/candidates/{id}` → skills enriched with popularity & salary (US-5)
+- `GET /api/reports/candidates/top-by-popularity` → `{ candidateId, candidateName, averagePopularity }` (US-6)
 
+**Admin**
+- `POST /api/candidates`
+- `PUT /api/candidates/{id}`
+- `DELETE /api/candidates/{id}`
+- `PUT /api/candidates/{candidateId}/skills/{skillId}` (link skill) (US-3)
 
-## Creator
-[AsgerSH](https://github.com/AsgerSH) (github)
+## External API (US-5)
+Calls once per candidate:  
+`https://apiprovider.cphbusinessapps.dk/api/v1/skills/stats?slugs=...`  
+Unknown skills → `popularityScore` / `averageSalary` stay `null`.
+
+## Tests (US-7)
+RestAssured: list, get-by-id (+enrichment), filter, create/update/delete, link, report.
+
+## PR Links (fill after pushing)
+Repo: https://github.com/AsgerSH/Exam-Candidate-Skill-API
+- US-1: Entities & Hibernate — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/1
+- US-2: DAO & DTO — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/2
+- US-3: REST & link — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/3
+- US-4: Filter — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/4
+- US-5: Enrichment — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/5
+- US-6: Report — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/6
+- US-6.1: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/7
+- US-7: Tests — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/8
+- US-8: Security — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/9
+
+## Status
+✅ US-1 … US-8 implemented (see PRs).
