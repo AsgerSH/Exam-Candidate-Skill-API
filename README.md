@@ -46,6 +46,7 @@ Repo: https://github.com/AsgerSH/Exam-Candidate-Skill-API
 - US-6.1: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/7
 - US-7: Tests — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/8
 - US-8: Security — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/9
+- Cleanup: Cleanup — PR: https://github.com/AsgerSH/Exam-Candidate-Skill-API/pull/10
 
 ## Status
 ✅ US-1 … US-8 implemented (see PRs).
