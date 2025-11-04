@@ -66,12 +66,4 @@ public class SkillController implements IController<SkillDTO, Integer> {
             .check(t -> t.getSkillName() != null && !t.getSkillName().isBlank(), "Skill name must be set")
             .get();
     }
-
-    // Link: PUT /trips/{tripId}/guides/{guideId}
-    public void linkGuide(Context ctx) {
-        int tripId = ctx.pathParamAsClass("tripId", Integer.class).check(this::validatePrimaryKey, "Invalid trip id").get();
-        int guideId = ctx.pathParamAsClass("guideId", Integer.class).get();
-        dao.linkGuideToTrip(tripId, guideId);
-        ctx.res().setStatus(204);
-    }
 }

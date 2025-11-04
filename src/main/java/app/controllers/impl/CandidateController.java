@@ -22,14 +22,14 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
         int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid key").get();
         CandidateDTO dto = dao.read(id);
         if (dto == null) { ctx.status(404); return; }
-        ctx.res().setStatus(200);
+        ctx.status(200);
         ctx.json(dto, CandidateDTO.class);
     }
 
     @Override
     public void readAll(Context ctx) {
         List<CandidateDTO> list = dao.readAll();
-        ctx.res().setStatus(200);
+        ctx.status(200);
         ctx.json(list, CandidateDTO.class);
     }
 
@@ -37,7 +37,7 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
     public void create(Context ctx) {
         CandidateDTO body = validateEntity(ctx);
         CandidateDTO created = dao.create(body);
-        ctx.res().setStatus(201);
+        ctx.status(201);
         ctx.json(created, CandidateDTO.class);
     }
 
@@ -54,7 +54,7 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
     public void delete(Context ctx) {
         int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid id").get();
         dao.delete(id);
-        ctx.res().setStatus(204);
+        ctx.status(204);
     }
 
     @Override
@@ -63,7 +63,19 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
     @Override
     public CandidateDTO validateEntity(Context ctx) {
         return ctx.bodyValidator(CandidateDTO.class)
-            .check(g -> g.getName() != null && !g.getName().isBlank(), "Candidate name must be set")
+            .check(c -> c.getName() != null && !c.getName().isBlank(), "Candidate name must be set")
             .get();
     }
+
+    // US-3 PUT /candidates/{candidateId}/skills/{skillId} links an existing skill to a candidate.
+    public void linkSkill(Context ctx) {
+        int candidateId = ctx.pathParamAsClass("candidateId", Integer.class)
+                .check(this::validatePrimaryKey, "Not a valid candidate id").get();
+        int skillId = ctx.pathParamAsClass("skillId", Integer.class)
+                .get();
+
+        dao.linkSkillToCandidate(candidateId, skillId);
+        ctx.status(204);
+    }
+
 }

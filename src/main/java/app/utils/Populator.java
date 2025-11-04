@@ -1,49 +1,71 @@
 package app.utils;
 
+import app.config.HibernateConfig;
 import app.entities.Candidate;
 import app.entities.Skill;
 import app.entities.Category;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 
-public class Populator {
+public final class Populator {
+
+    private Populator() { }
 
     public static void seed(EntityManagerFactory emf) {
-        try (EntityManager em = emf.createEntityManager()) {
+        EntityManager em = emf.createEntityManager();
+        try {
             em.getTransaction().begin();
+
 
             Skill java = new Skill();
             java.setName("Java");
             java.setCategory(Category.PROG_LANG);
-            java.setDescription("General-purpose language");
+            java.setDescription("General-purpose language for backend.");
 
             Skill springBoot = new Skill();
             springBoot.setName("Spring Boot");
             springBoot.setCategory(Category.FRAMEWORK);
-            springBoot.setDescription("Java framework for APIs");
+            springBoot.setDescription("Java framework for REST APIs.");
 
-            Skill postgresSql = new Skill();
-            postgresSql.setName("PostgreSQL");
-            postgresSql.setCategory(Category.DB);
-            postgresSql.setDescription("Relational database");
+            Skill postgres = new Skill();
+            postgres.setName("PostgreSQL");
+            postgres.setCategory(Category.DB);
+            postgres.setDescription("Relational database.");
 
             em.persist(java);
             em.persist(springBoot);
-            em.persist(postgresSql);
+            em.persist(postgres);
 
-            Candidate c1 = new Candidate();
-            c1.setName("Alice Andersen");
-            c1.setPhone(11111111);
-            c1.setEducationBackground("BSc CS");
-            em.persist(c1);
+            Candidate alice = new Candidate();
+            alice.setName("Alice Andersen");
+            alice.setPhone(11111111);
+            alice.setEducationBackground("BSc CS");
 
-            Candidate c2 = new Candidate();
-            c2.setName("Bob Berg");
-            c2.setPhone(22222222);
-            c2.setEducationBackground("MSc SE");
-            em.persist(c2);
+            Candidate bob = new Candidate();
+            bob.setName("Bob Berg");
+            bob.setPhone(22222222);
+            bob.setEducationBackground("AP Graduate");
+
+            em.persist(alice);
+            em.persist(bob);
+
+            // Link
+            alice.getSkills().add(java);
+            alice.getSkills().add(springBoot);
+            java.getCandidates().add(alice);
+            springBoot.getCandidates().add(alice);
+
+            // Bob: PostgreSQL
+            bob.getSkills().add(postgres);
+            postgres.getCandidates().add(bob);
 
             em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
         }
     }
+
 }

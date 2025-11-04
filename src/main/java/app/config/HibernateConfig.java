@@ -42,8 +42,8 @@ public class HibernateConfig {
 
     // TODO: IMPORTANT: Add Entity classes here for them to be registered with Hibernate
     private static void getAnnotationConfiguration(Configuration configuration) {
-        //  configuration.addAnnotatedClass(Template1.class);
-        //  configuration.addAnnotatedClass(Template2.class);
+        configuration.addAnnotatedClass(Skill.class);
+        configuration.addAnnotatedClass(Candidate.class);
 
         // Security entities
         configuration.addAnnotatedClass(User.class);

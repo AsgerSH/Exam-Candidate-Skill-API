@@ -6,7 +6,10 @@ import lombok.*;
 
 import java.util.List;
 
-@NoArgsConstructor @Getter @Setter @ToString
+@NoArgsConstructor
+@Getter
+@Setter
+@ToString
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CandidateDTO {
     private Integer id;
@@ -14,11 +17,20 @@ public class CandidateDTO {
     private Integer phone;
     private String educationBackground;
 
+    // US-3
+    private List<SkillDTO> skills;
+
     public CandidateDTO(Candidate c) {
         this.id = c.getId();
         this.name = c.getName();
         this.phone = c.getPhone();
         this.educationBackground = c.getEducationBackground();
+        this.skills = c.getSkills() == null
+                ? List.of()
+                : c.getSkills()
+                .stream()
+                .map(SkillDTO::new)
+                .toList();
     }
 
     public Candidate toEntity() {

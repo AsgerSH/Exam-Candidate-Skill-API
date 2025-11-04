@@ -22,11 +22,17 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
         return instance;
     }
 
+    // US-3 Updated so GET /candidates/{id} returns candidate details including skills. (Also changde DTO)
     @Override
     public CandidateDTO read(Integer id) {
-        try (EntityManager em = emf.createEntityManager()) {
-            Candidate g = em.find(Candidate.class, id);
-            return g == null ? null : new CandidateDTO(g);
+        try (var em = emf.createEntityManager()) {
+            var q = em.createQuery(
+                    "SELECT c FROM Candidate c LEFT JOIN FETCH c.skills WHERE c.id = :id",
+                    Candidate.class
+            );
+            q.setParameter("id", id);
+            Candidate c = q.getResultStream().findFirst().orElse(null);
+            return c == null ? null : new CandidateDTO(c);
         }
     }
 

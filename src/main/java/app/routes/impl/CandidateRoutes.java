@@ -16,6 +16,9 @@ public class CandidateRoutes {
             get("/{id}", candidateController::read, Role.ANYONE);
             put("/{id}", candidateController::update, Role.ADMIN);
             delete("/{id}", candidateController::delete, Role.ADMIN);
+
+            // US-3
+            put("/{candidateId}/skills/{skillId}", candidateController::linkSkill,  Role.ADMIN);
         };
     }
 }
