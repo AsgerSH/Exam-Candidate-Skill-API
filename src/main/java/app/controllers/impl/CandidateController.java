@@ -27,7 +27,7 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
         // US-5 implementation
         SkillStatsService stats = new SkillStatsService();
 
-        int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid key").get();
+        int id = ctx.pathParamAsClass("id", Integer.class).get();
         CandidateDTO dto = dao.read(id);
         if (dto == null) {
             ctx.status(404);
@@ -71,7 +71,7 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
 
     @Override
     public void update(Context ctx) {
-        int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid id").get();
+        int id = ctx.pathParamAsClass("id", Integer.class).get();
         CandidateDTO updated = dao.update(id, validateEntity(ctx));
         if (updated == null) {
             ctx.status(404);
@@ -83,7 +83,7 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
 
     @Override
     public void delete(Context ctx) {
-        int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid id").get();
+        int id = ctx.pathParamAsClass("id", Integer.class).get();
         dao.delete(id);
         ctx.status(204);
     }
@@ -102,8 +102,7 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
 
     // US-3 PUT /candidates/{candidateId}/skills/{skillId} links an existing skill to a candidate.
     public void linkSkill(Context ctx) {
-        int candidateId = ctx.pathParamAsClass("candidateId", Integer.class)
-                .check(this::validatePrimaryKey, "Not a valid candidate id").get();
+        int candidateId = ctx.pathParamAsClass("candidateId", Integer.class).get();
         int skillId = ctx.pathParamAsClass("skillId", Integer.class)
                 .get();
 
