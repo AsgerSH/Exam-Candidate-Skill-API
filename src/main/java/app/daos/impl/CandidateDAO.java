@@ -119,7 +119,7 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
         }
     }
 
-    // US-2 Didn't ask for an unlink, but I feel like it always would be nice to have
+    // US-2 Didn't ask for an unlink, but I feel like it would be nice to have if I use the project later on
     public void unlinkSkillFromCandidate(Integer candidateId, Integer skillId) {
         try (var em = emf.createEntityManager()) {
             var tx = em.getTransaction();

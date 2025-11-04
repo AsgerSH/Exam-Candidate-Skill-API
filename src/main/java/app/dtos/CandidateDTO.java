@@ -17,7 +17,7 @@ public class CandidateDTO {
     private Integer phone;
     private String educationBackground;
 
-    // US-3
+    // US-3 - Also also added it to the constructor
     private List<SkillDTO> skills;
 
     public CandidateDTO(Candidate c) {
