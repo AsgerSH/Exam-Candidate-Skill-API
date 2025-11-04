@@ -4,10 +4,13 @@ import app.config.HibernateConfig;
 import app.controllers.IController;
 import app.daos.impl.CandidateDAO;
 import app.dtos.CandidateDTO;
+import app.entities.Category;
 import io.javalin.http.Context;
 import jakarta.persistence.EntityManagerFactory;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 public class CandidateController implements IController<CandidateDTO, Integer> {
     private final CandidateDAO dao;
@@ -21,16 +24,33 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
     public void read(Context ctx) {
         int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid key").get();
         CandidateDTO dto = dao.read(id);
-        if (dto == null) { ctx.status(404); return; }
+        if (dto == null) {
+            ctx.status(404);
+            return;
+        }
         ctx.status(200);
         ctx.json(dto, CandidateDTO.class);
     }
 
+    // US-4 /candidates?category=DB   OBS - On wrong query, shows a list of all the correct queries
     @Override
     public void readAll(Context ctx) {
-        List<CandidateDTO> list = dao.readAll();
-        ctx.status(200);
-        ctx.json(list, CandidateDTO.class);
+        String query = ctx.queryParam("category");
+
+        if (query == null || query.isBlank()) {
+            ctx.status(200).json(dao.readAll(), CandidateDTO.class);
+            return;
+        }
+
+        try {
+            Category category = Category.valueOf(query.trim().toUpperCase());
+            ctx.status(200).json(dao.readByCategory(category), CandidateDTO.class);
+        } catch (IllegalArgumentException e) {
+            ctx.status(400).json(Map.of(
+                    "error", "Unknown category: " + query,
+                    "valid", Arrays.stream(Category.values()).map(Enum::name).toList()
+            ));
+        }
     }
 
     @Override
@@ -45,8 +65,11 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
     public void update(Context ctx) {
         int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid id").get();
         CandidateDTO updated = dao.update(id, validateEntity(ctx));
-        if (updated == null) { ctx.status(404); return; }
-        ctx.res().setStatus(200);
+        if (updated == null) {
+            ctx.status(404);
+            return;
+        }
+        ctx.status(200);
         ctx.json(updated, CandidateDTO.class);
     }
 
@@ -58,13 +81,15 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
     }
 
     @Override
-    public boolean validatePrimaryKey(Integer id) { return dao.validatePrimaryKey(id); }
+    public boolean validatePrimaryKey(Integer id) {
+        return dao.validatePrimaryKey(id);
+    }
 
     @Override
     public CandidateDTO validateEntity(Context ctx) {
         return ctx.bodyValidator(CandidateDTO.class)
-            .check(c -> c.getName() != null && !c.getName().isBlank(), "Candidate name must be set")
-            .get();
+                .check(c -> c.getName() != null && !c.getName().isBlank(), "Candidate name must be set")
+                .get();
     }
 
     // US-3 PUT /candidates/{candidateId}/skills/{skillId} links an existing skill to a candidate.
