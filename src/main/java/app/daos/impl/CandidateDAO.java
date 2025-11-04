@@ -3,6 +3,7 @@ package app.daos.impl;
 import app.daos.IDAO;
 import app.dtos.CandidateDTO;
 import app.entities.Candidate;
+import app.entities.Category;
 import app.entities.Skill;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -123,4 +124,15 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
         }
     }
 
+    // US-4 view and filter candidates by skill category ... can find candidates with specific expertise areas.
+    public List<CandidateDTO> readByCategory(Category category) {
+        try (EntityManager em = emf.createEntityManager()) {
+            var q = em.createQuery("SELECT DISTINCT c FROM Candidate c JOIN c.skills s WHERE s.category = :cat", Candidate.class);
+            q.setParameter("cat", category);
+            return q.getResultList()
+                    .stream()
+                    .map(CandidateDTO::new)
+                    .toList();
+        }
+    }
 }
