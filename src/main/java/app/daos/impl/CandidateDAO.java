@@ -19,7 +19,10 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
     private static EntityManagerFactory emf;
 
     public static CandidateDAO getInstance(EntityManagerFactory _emf) {
-        if (instance == null) { emf = _emf; instance = new CandidateDAO(); }
+        if (instance == null) {
+            emf = _emf;
+            instance = new CandidateDAO();
+        }
         return instance;
     }
 
@@ -62,12 +65,15 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
             em.getTransaction().begin();
 
             Candidate existing = em.find(Candidate.class, id);
-            if (existing == null) { em.getTransaction().rollback(); return null; }
+            if (existing == null) {
+                em.getTransaction().rollback();
+                return null;
+            }
 
             Candidate u = dto.toEntity();
-            if (dto.getName()!=null) existing.setName(u.getName());
-            if (dto.getPhone()!=null) existing.setPhone(u.getPhone());
-            if (dto.getEducationBackground()!=null) existing.setEducationBackground(u.getEducationBackground());
+            if (dto.getName() != null) existing.setName(u.getName());
+            if (dto.getPhone() != null) existing.setPhone(u.getPhone());
+            if (dto.getEducationBackground() != null) existing.setEducationBackground(u.getEducationBackground());
 
             em.merge(existing);
             em.getTransaction().commit();
@@ -102,7 +108,10 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
             em.getTransaction().begin();
             Candidate c = em.find(Candidate.class, candidateId);
             Skill s = em.find(Skill.class, skillId);
-            if (s == null || c == null) { em.getTransaction().rollback(); return; }
+            if (s == null || c == null) {
+                em.getTransaction().rollback();
+                return;
+            }
             c.getSkills().add(s);
             s.getCandidates().add(c);
             em.merge(c);
@@ -113,7 +122,8 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
     // US-2 Didn't ask for an unlink, but I feel like it always would be nice to have
     public void unlinkSkillFromCandidate(Integer candidateId, Integer skillId) {
         try (var em = emf.createEntityManager()) {
-            var tx = em.getTransaction(); tx.begin();
+            var tx = em.getTransaction();
+            tx.begin();
             Candidate c = em.find(Candidate.class, candidateId);
             Skill s = em.find(Skill.class, skillId);
             if (c != null && s != null) {
@@ -135,4 +145,17 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
                     .toList();
         }
     }
+
+    // US-6 see the candidate with the highest average popularity score
+    // Endpoint: GET /reports/candidates/top-by-popularity
+    public List<CandidateDTO> readAllWithSkills() {
+        try (var em = emf.createEntityManager()) {
+            var q = em.createQuery(
+                    "SELECT DISTINCT c FROM Candidate c LEFT JOIN FETCH c.skills",
+                    Candidate.class
+            );
+            return q.getResultList().stream().map(CandidateDTO::new).toList();
+        }
+    }
 }
+

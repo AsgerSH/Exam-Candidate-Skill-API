@@ -4,6 +4,7 @@ import app.config.HibernateConfig;
 import app.controllers.IController;
 import app.daos.impl.CandidateDAO;
 import app.dtos.CandidateDTO;
+import app.dtos.SkillDTO;
 import app.entities.Category;
 import app.services.SkillStatsService;
 import io.javalin.http.Context;
@@ -11,6 +12,7 @@ import jakarta.persistence.EntityManagerFactory;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 
 public class CandidateController implements IController<CandidateDTO, Integer> {
     private final CandidateDAO dao;
@@ -108,5 +110,4 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
         dao.linkSkillToCandidate(candidateId, skillId);
         ctx.status(204);
     }
-
 }
