@@ -60,7 +60,7 @@ public class ReportsController {
             return;
         }
 
-        // Round to 2 decimals
+        // Round to 2 decimals, not necessary but i feel like it makes it easy on the eyes
         double rounded = Math.round(bestAverage * 100.0) / 100.0;
 
         ctx.status(200).json(Map.of(

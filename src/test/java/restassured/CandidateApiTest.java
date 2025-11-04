@@ -76,7 +76,7 @@ public class CandidateApiTest extends BaseApiTest {
 
     @Order(4)
     @Test
-    void filterByCategory_shouldFail() {
+    void filterByCategory_shouldGetError() {
         given()
                 .when()
                 .get("/candidates?category=Java") // not an enum value

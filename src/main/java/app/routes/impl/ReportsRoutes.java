@@ -11,8 +11,8 @@ public class ReportsRoutes {
 
     public EndpointGroup getRoutes() {
         return () -> {
+            // Could have made it to Role.ANALYST but didn't have time to check if it still works after changing
             get("/candidates/top-by-popularity", reportsController::topByPopularity, Role.ANYONE);
-
         };
     }
 }
