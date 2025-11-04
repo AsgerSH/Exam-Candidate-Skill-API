@@ -5,11 +5,11 @@ import app.controllers.IController;
 import app.daos.impl.CandidateDAO;
 import app.dtos.CandidateDTO;
 import app.entities.Category;
+import app.services.SkillStatsService;
 import io.javalin.http.Context;
 import jakarta.persistence.EntityManagerFactory;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 
 public class CandidateController implements IController<CandidateDTO, Integer> {
@@ -22,12 +22,18 @@ public class CandidateController implements IController<CandidateDTO, Integer> {
 
     @Override
     public void read(Context ctx) {
+        // US-5 implementation
+        SkillStatsService stats = new SkillStatsService();
+
         int id = ctx.pathParamAsClass("id", Integer.class).check(this::validatePrimaryKey, "Not a valid key").get();
         CandidateDTO dto = dao.read(id);
         if (dto == null) {
             ctx.status(404);
             return;
         }
+
+        dto = stats.attachSkillStats(dto);
+
         ctx.status(200);
         ctx.json(dto, CandidateDTO.class);
     }
