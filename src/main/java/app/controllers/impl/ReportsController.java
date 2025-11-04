@@ -31,6 +31,7 @@ public class ReportsController {
         }
 
         Integer bestId = null;
+        String bestName = null;
         double bestAverage = Double.NEGATIVE_INFINITY;
 
         for (CandidateDTO c : all) {
@@ -48,6 +49,7 @@ public class ReportsController {
                 if (average > bestAverage) {
                     bestAverage = average;
                     bestId = c.getId();
+                    bestName = c.getName();
                 }
             }
         }
@@ -63,6 +65,7 @@ public class ReportsController {
 
         ctx.status(200).json(Map.of(
                 "candidateId", bestId,
+                "candidateName", bestName,
                 "averagePopularity", rounded
         ));
     }
