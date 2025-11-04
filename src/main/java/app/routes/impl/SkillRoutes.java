@@ -18,7 +18,7 @@ public class SkillRoutes {
             delete("/{id}", skillController::delete, Role.ADMIN);
 
             // Linking
-            put("/{tripId}/guides/{guideId}", skillController::linkGuide, Role.ADMIN);
+//            put("/{tripId}/guides/{guideId}", skillController::linkGuide, Role.ADMIN);
         };
     }
 }
