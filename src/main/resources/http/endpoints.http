@@ -1,0 +1,29 @@
+@baseUrl = {{baseUrl}}
+@authToken = {{authToken}}
+
+### Login (admin/test123 from your SecuritySeeder)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "test123"
+}
+
+### Create trip (ADMIN)
+POST {{baseUrl}}/trips
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "tripName": "Template Skill",
+  "category": "demo",
+  "price": 99.0
+}
+
+### List trips (open)
+GET {{baseUrl}}/trips
+
+### Link trip & guide (ADMIN)
+PUT {{baseUrl}}/trips/1/guides/1
+Authorization: Bearer {{authToken}}
