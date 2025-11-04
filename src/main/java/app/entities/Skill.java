@@ -28,6 +28,6 @@ public class Skill {
 
     // Relation
 
-    @ManyToMany(mappedBy = "skills")
+    @ManyToMany(mappedBy = "skills", fetch = FetchType.LAZY)
     private Set<Candidate> candidates = new HashSet<>();
 }

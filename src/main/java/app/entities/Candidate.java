@@ -28,7 +28,7 @@ public class Candidate {
 
     // Relation
 
-    @ManyToMany
+    @ManyToMany( cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "candidate_skill",
             joinColumns = @JoinColumn(name = "candidate_id"),

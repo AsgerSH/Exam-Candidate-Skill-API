@@ -14,21 +14,20 @@ public class CandidateDTO {
     private Integer phone;
     private String educationBackground;
 
-    public CandidateDTO(Candidate g) {
-        this.id = g.getId();
-        this.name = g.getName();
-        this.phone = g.getPhone();
-        this.educationBackground = g.getEducationBackground();
+    public CandidateDTO(Candidate c) {
+        this.id = c.getId();
+        this.name = c.getName();
+        this.phone = c.getPhone();
+        this.educationBackground = c.getEducationBackground();
     }
 
     public Candidate toEntity() {
-        Candidate g = new Candidate();
-        g.setId(this.id);
-        g.setName(this.name);
-        g.setEmail(this.email);
-        g.setPhone(this.phone);
-        g.setEducationBackground(this.educationBackground);
-        return g;
+        Candidate c = new Candidate();
+        c.setId(this.id);
+        c.setName(this.name);
+        c.setPhone(this.phone);
+        c.setEducationBackground(this.educationBackground);
+        return c;
     }
 
     public static List<CandidateDTO> toDTOList(List<Candidate> list) {

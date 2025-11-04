@@ -63,7 +63,7 @@ public class SkillController implements IController<SkillDTO, Integer> {
     @Override
     public SkillDTO validateEntity(Context ctx) {
         return ctx.bodyValidator(SkillDTO.class)
-            .check(t -> t.getTripName() != null && !t.getTripName().isBlank(), "Skill name must be set")
+            .check(t -> t.getSkillName() != null && !t.getSkillName().isBlank(), "Skill name must be set")
             .get();
     }
 
