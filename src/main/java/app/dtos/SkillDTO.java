@@ -15,12 +15,24 @@ public class SkillDTO {
     private Category category;
     private String description;
 
+    // US-5 implementations
+    private String slug;
+    private Integer popularityScore;
+    private Integer averageSalary;
+
 
     public SkillDTO(Skill s) {
         this.skillId = s.getId();
         this.skillName = s.getName();
         this.category = s.getCategory();
         this.description = s.getDescription();
+        this.slug = toSlug(this.skillName);
+    }
+
+    // US-5 this method for example does "Spring Boot" -> "spring-boot" so we can use in checks
+    private static String toSlug(String name) {
+        return name == null ? null
+                : name.trim().toLowerCase().replaceAll("\\s+", "-");
     }
 
     public Skill toEntity() {
