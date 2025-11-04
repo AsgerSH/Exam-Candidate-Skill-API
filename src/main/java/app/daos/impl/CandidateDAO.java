@@ -3,6 +3,7 @@ package app.daos.impl;
 import app.daos.IDAO;
 import app.dtos.CandidateDTO;
 import app.entities.Candidate;
+import app.entities.Skill;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.TypedQuery;
@@ -32,7 +33,7 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
     @Override
     public List<CandidateDTO> readAll() {
         try (EntityManager em = emf.createEntityManager()) {
-            TypedQuery<Candidate> q = em.createQuery("SELECT g FROM Candidate g", Candidate.class);
+            TypedQuery<Candidate> q = em.createQuery("SELECT c FROM Candidate c", Candidate.class);
             return CandidateDTO.toDTOList(q.getResultList());
         }
     }
@@ -52,12 +53,12 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
     public CandidateDTO update(Integer id, CandidateDTO dto) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
+
             Candidate existing = em.find(Candidate.class, id);
             if (existing == null) { em.getTransaction().rollback(); return null; }
 
             Candidate u = dto.toEntity();
             if (dto.getName()!=null) existing.setName(u.getName());
-            if (dto.getEmail()!=null) existing.setEmail(u.getEmail());
             if (dto.getPhone()!=null) existing.setPhone(u.getPhone());
             if (dto.getEducationBackground()!=null) existing.setEducationBackground(u.getEducationBackground());
 
@@ -71,11 +72,11 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
     public void delete(Integer id) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            Candidate g = em.find(Candidate.class, id);
-            if (g != null) {
-                g.getSkills().forEach(t -> t.getCandidates().remove(g));
-                g.getSkills().clear();
-                em.remove(g);
+            Candidate c = em.find(Candidate.class, id);
+            if (c != null) {
+                c.getSkills().forEach(s -> s.getCandidates().remove(c));
+                c.getSkills().clear();
+                em.remove(c);
             }
             em.getTransaction().commit();
         }
@@ -87,4 +88,33 @@ public class CandidateDAO implements IDAO<CandidateDTO, Integer> {
             return em.find(Candidate.class, id) != null;
         }
     }
+
+    // US-2 "... allows linking candidates and skills."
+    public void linkSkillToCandidate(Integer candidateId, Integer skillId) {
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            Candidate c = em.find(Candidate.class, candidateId);
+            Skill s = em.find(Skill.class, skillId);
+            if (s == null || c == null) { em.getTransaction().rollback(); return; }
+            c.getSkills().add(s);
+            s.getCandidates().add(c);
+            em.merge(c);
+            em.getTransaction().commit();
+        }
+    }
+
+    // US-2 Didn't ask for an unlink, but I feel like it always would be nice to have
+    public void unlinkSkillFromCandidate(Integer candidateId, Integer skillId) {
+        try (var em = emf.createEntityManager()) {
+            var tx = em.getTransaction(); tx.begin();
+            Candidate c = em.find(Candidate.class, candidateId);
+            Skill s = em.find(Skill.class, skillId);
+            if (c != null && s != null) {
+                c.getSkills().remove(s);
+                s.getCandidates().remove(c);
+            }
+            tx.commit();
+        }
+    }
+
 }
